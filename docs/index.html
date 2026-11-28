@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>simple_stretch - Time Stretch for Eiffel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>simple_stretch</h1>
+        <p class="tagline">Change playback speed from 0.25 to 2.0 times and keep the pitch: WSOLA with cuts at drum attacks, for a practice player</p>
+        <div class="badges">
+            <span class="badge badge-version">v0.1.0</span>
+            <span class="badge badge-license">MIT</span>
+            <span class="badge">Windows</span>
+            <span class="badge">Linux</span>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#guarantees">Guarantees</a></li>
+            <li><a href="#speed">Speed</a></li>
+            <li><a href="#marks">Pass Marks</a></li>
+            <li><a href="#api-reference">API Reference</a></li>
+            <li><a href="#platforms">Platforms</a></li>
+            <li><a href="https://github.com/simple-eiffel/simple_stretch">GitHub</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="overview">
+            <h2>Overview</h2>
+            <p>
+                <strong>simple_stretch</strong> changes the speed of a song and leaves the pitch alone. It was written for the
+                drum-practice player of simple_drums: the whole decoded song sits in memory, the player pulls the next chunk of
+                output whenever the sound card asks, and it can seek, change speed and loop without a click.
+            </p>
+            <p>
+                The method is WSOLA (waveform-similarity overlap-add) with cuts at attacks, from spike S1: an attack is copied once at
+                its original speed and is never stretched, doubled or smeared. Every per-sample loop is inline C
+                (<code>Clib/simple_stretch.h</code>, static functions, no mutable statics). Audio is interleaved float32 in a
+                <code>MANAGED_POINTER</code>, the layout of simple_audio and simple_dsp, but the library depends on neither.
+                Void-safe, SCOOP-compatible, contracts on every exported feature.
+            </p>
+        </section>
+
+        <section id="quick-start">
+            <h2>Quick Start</h2>
+<pre><code><span class="keyword">local</span>
+    l_source: <span class="type">STRETCH_SOURCE</span>
+    l_player: <span class="type">STRETCH_PLAYER</span>
+<span class="keyword">do</span>
+    <span class="keyword">create</span> l_source.make_from_pointer (l_pointer, 2, 44100, l_frames)
+    l_source.analyze                    <span class="comment">-- once per song, off the playback thread</span>
+    <span class="keyword">create</span> l_player.make (l_source)
+    l_player.set_speed (0.75)
+    l_player.seek (l_source.sample_rate * 30)
+    l_player.render (l_output_pointer, 512)         <span class="comment">-- in the audio callback</span>
+    show (l_player.source_position)                 <span class="comment">-- the song position to display</span>
+    l_player.set_loop (bar_3_frame, bar_5_frame)    <span class="comment">-- cross-fade of at most 10 milliseconds</span>
+<span class="keyword">end</span></code></pre>
+        </section>
+
+        <section id="guarantees">
+            <h2>What a Player Can Rely On</h2>
+            <ul>
+                <li><strong>Chunk independence:</strong> any chunk sizes give the bytes of one big call.</li>
+                <li><strong>Speed changes</strong> take effect at the next frame boundary inside <code>render</code> (at most 512 output frames); <code>frames_to_speed_change</code> says how many.</li>
+                <li><strong>Seek</strong> restarts cleanly with a 64-frame fade-in (none when an attack is within 72 frames).</li>
+                <li><strong>source_position</strong> is the source frame of the next output frame, within 1 frame.</li>
+                <li><strong>Loop</strong> cross-fades before the loop end, so the position stays inside the loop; at least 4,096 frames long.</li>
+                <li><strong>End of source</strong>: silence, <code>is_at_end</code>, and <code>last_render_audio_frames</code> for the exact length.</li>
+            </ul>
+        </section>
+
+        <section id="speed">
+            <h2>Speed</h2>
+            <p>240 seconds, stereo, 44,100 hertz, finalized code with contracts on, median of 5 runs.</p>
+            <table>
+                <tr><th>Work</th><th>Time</th><th>Times real time</th></tr>
+                <tr><td><code>analyze</code></td><td>0.021 seconds</td><td>11,200</td></tr>
+                <tr><td>Render everything at 0.5 (480 seconds of output)</td><td>0.853 seconds</td><td>562</td></tr>
+                <tr><td>Render everything at 1.0</td><td>0.418 seconds</td><td>575</td></tr>
+                <tr><td>Render at 0.5, 75 percent overlap</td><td>1.715 seconds</td><td>280</td></tr>
+                <tr><td>Render at 1.0, 75 percent overlap</td><td>0.847 seconds</td><td>284</td></tr>
+            </table>
+        </section>
+
+        <section id="marks">
+            <h2>Pass Marks</h2>
+            <p>Real numbers from <code>tools/logs/windows_run.txt</code>; accepted limits are marked as such, not hidden.</p>
+            <table>
+                <tr><th>Mark</th><th>Result</th><th>Verdict</th></tr>
+                <tr><td>1 a length (7 speeds)</td><td>0.000 ms</td><td>PASS</td></tr>
+                <tr><td>1 b pitch</td><td>439.93 to 440.05 Hz</td><td>PASS</td></tr>
+                <tr><td>1 c onset count (input 129)</td><td>129, 129, 129, 129, 127, 123, 113 at 0.25 to 2.0</td><td>PASS at 0.25 to 1.0; ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) at 1.25, 1.5, 2.0</td></tr>
+                <tr><td>1 d rise time (limit 2.152 ms)</td><td>1.274 to 1.434 ms</td><td>PASS</td></tr>
+                <tr><td>2 speed 1.0 identity</td><td>largest difference 0</td><td>PASS</td></tr>
+                <tr><td>3 chunk independence</td><td>bit-identical, 1,739 and 1,135 random chunks</td><td>PASS</td></tr>
+                <tr><td>4 position</td><td>150 checkpoints, worst 0.5 frame</td><td>PASS</td></tr>
+                <tr><td>5 seek</td><td>worst 0.091 ms (limit 2)</td><td>PASS</td></tr>
+                <tr><td>6 speed change (parts measured from <code>timeline_position</code>)</td><td>no click; length off by at most 0.006 ms (limit 5)</td><td>PASS</td></tr>
+                <tr><td>7 loop, 10 passes</td><td>160 onsets at 0.5, 0.75, 1.0; 150 at 1.25; no click; position inside</td><td>PASS at 0.5, 0.75, 1.0; ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) at 1.25 (onsets)</td></tr>
+                <tr><td>8 speed</td><td>0.021 s; 0.853 s; 0.418 s</td><td>PASS</td></tr>
+                <tr><td>A attacks copied exactly (128 hits, every speed; loop at 0.5 to 1.25, 20 passes)</td><td>all within 1e-3, largest shift 6 frames, drift 0 frames</td><td>PASS</td></tr>
+                <tr><td>T timeline_position</td><td>advance error at most 1.2e-10; 1,000 checkpoints within 0.51 frames of the ideal clock</td><td>PASS</td></tr>
+                <tr><td>9 Windows and WSL</td><td>18 of 18 tests pass on both</td><td>PASS (macOS not built); tally 80 PASS, 4 ACCEPTED, 0 FAIL</td></tr>
+            </table>
+            <p>
+                
+                compressed, and finds three extra dips in 4 times stretched tails. See the README for the numbers and what was tried.
+            </p>
+        </section>
+
+        <section id="api-reference">
+            <h2>API Reference</h2>
+
+            <h3>STRETCH_SOURCE</h3>
+            <table>
+                <tr><th>Feature</th><th>Description</th></tr>
+                <tr><td><code>make (channels, rate, frames)</code>, <code>make_from_pointer (pointer, channels, rate, frames)</code></td><td>Silent source, or a copy of interleaved float32 frames</td></tr>
+                <tr><td><code>item (frame, channel)</code>, <code>put (value, frame, channel)</code></td><td>Frames and channels from 0; <code>put</code> clears <code>is_analyzed</code></td></tr>
+                <tr><td><code>frames</code>, <code>channels</code>, <code>sample_rate</code>, <code>duration</code>, <code>data</code>, <code>mono</code></td><td>Shape and memory</td></tr>
+                <tr><td><code>analyze</code>, <code>is_analyzed</code>, <code>onset_count</code>, <code>onset_frame (i)</code></td><td>Find the attacks once; onsets from 1, sorted</td></tr>
+            </table>
+
+            <h3>STRETCH_PLAYER</h3>
+            <table>
+                <tr><th>Feature</th><th>Description</th></tr>
+                <tr><td><code>make (source)</code></td><td>Source must be analyzed</td></tr>
+                <tr><td><code>set_speed (s)</code>, <code>speed</code>, <code>frames_to_speed_change</code></td><td>0.25 to 2.0, from the next frame boundary</td></tr>
+                <tr><td><code>seek (frame)</code></td><td>Clean restart with a short fade-in</td></tr>
+                <tr><td><code>render (pointer, frames)</code></td><td>Write interleaved float32 and advance</td></tr>
+                <tr><td><code>timeline_position</code></td><td>Smooth ideal-clock song position (REAL_64) for a cursor or count-in</td></tr>
+                <tr><td><code>source_position</code>, <code>output_frames_rendered</code>, <code>last_render_audio_frames</code>, <code>is_at_end</code></td><td>Where the player is</td></tr>
+                <tr><td><code>set_loop (start, end)</code>, <code>clear_loop</code>, <code>has_loop</code>, <code>loop_start</code>, <code>loop_end</code>, <code>loop_crossfade_frames</code></td><td>Loop with a cross-fade of at most 10 milliseconds</td></tr>
+                <tr><td><code>set_overlap_four (flag)</code>, <code>overlap_four</code></td><td>75 percent overlap (hop 256) instead of 50 percent</td></tr>
+            </table>
+
+            <h3>STRETCH_OFFLINE and SIMPLE_STRETCH</h3>
+            <table>
+                <tr><th>Feature</th><th>Description</th></tr>
+                <tr><td><code>STRETCH_OFFLINE.stretch (source, speed)</code></td><td>The whole song as a new source (a player rendering everything)</td></tr>
+                <tr><td><code>SIMPLE_STRETCH</code></td><td><code>new_source</code>, <code>new_source_from_pointer</code>, <code>new_player</code>, <code>new_offline</code>, <code>stretched</code></td></tr>
+            </table>
+        </section>
+
+        <section id="platforms">
+            <h2>Platforms</h2>
+            <ul>
+                <li><strong>Windows</strong>: all 18 tests pass (finalized code, contracts on).</li>
+                <li><strong>Linux</strong>: all 18 tests pass under WSL Ubuntu; the ECF links <code>-lm</code>.</li>
+                <li><strong>macOS</strong>: not built (no Mac available for this build); plain C99, SSE2 path guarded by compiler macros.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Part of the <a href="https://github.com/simple-eiffel">Simple Eiffel</a> ecosystem.</p>
+    </footer>
+</body>
+</html>

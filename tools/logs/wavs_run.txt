@@ -1,0 +1,7 @@
+Writing the SIMPLE_STRETCH listening files...
+  wrote tools/out/groove_input.wav (1799280 frames) ok=True
+  wrote tools/out/groove_025.wav (7197120 frames) ok=True
+  wrote tools/out/groove_050.wav (3598560 frames) ok=True
+  wrote tools/out/groove_075.wav (2399040 frames) ok=True
+  wrote tools/out/groove_100.wav (1799280 frames) ok=True
+  wrote tools/out/groove_150.wav (1199520 frames) ok=True

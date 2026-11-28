@@ -1,0 +1,7 @@
+EIFGENs/
+*.melted
+*.epr
+*.log
+__pycache__/
+*.pyc
+tools/out/

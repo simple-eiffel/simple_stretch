@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<system xmlns="http://www.eiffel.com/developers/xml/configuration-1-22-0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.eiffel.com/developers/xml/configuration-1-22-0 http://www.eiffel.com/developers/xml/configuration-1-22-0.xsd" name="simple_stretch" uuid="EB089982-1D51-4854-8C3B-4205CA838B11" library_target="simple_stretch">
+	<description>Time stretch for Eiffel: change playback speed from 0.25 to 2.0 times and keep the pitch (WSOLA with onset cuts), streaming and random access, for a practice player</description>
+	<target name="simple_stretch">
+		<root all_classes="true"/>
+		<file_rule>
+			<exclude>/EIFGENs$</exclude>
+			<exclude>/\.git$</exclude>
+			<exclude>/\.svn$</exclude>
+			<exclude>/testing$</exclude>
+		</file_rule>
+		<option warning="warning" syntax="provisional" manifest_array_type="mismatch_warning">
+			<assertions precondition="true" postcondition="true" check="true" invariant="true" loop="true" supplier_precondition="true"/>
+		</option>
+		<setting name="console_application" value="true"/>
+		<setting name="dead_code_removal" value="feature"/>
+		<capability>
+			<concurrency support="scoop" use="scoop"/>
+			<void_safety support="all" use="all"/>
+		</capability>
+		<library name="base" location="$ISE_LIBRARY/library/base/base.ecf"/>
+		<cluster name="src" location="./src/" recursive="true"/>
+		<external_include location="$(SIMPLE_EIFFEL)/simple_stretch/Clib">
+			<description>Local C engine header</description>
+		</external_include>
+		<external_linker_flag value="-lm">
+			<condition>
+				<platform value="unix"/>
+			</condition>
+		</external_linker_flag>
+	</target>
+	<target name="simple_stretch_tests" extends="simple_stretch">
+		<root class="TEST_APP" feature="make"/>
+		<file_rule>
+			<exclude>/EIFGENs$</exclude>
+			<exclude>/\.git$</exclude>
+			<exclude>/\.svn$</exclude>
+		</file_rule>
+		<library name="simple_testing" location="$SIMPLE_EIFFEL/simple_testing/simple_testing.ecf"/>
+		<cluster name="testing" location="./testing/" recursive="true"/>
+	</target>
+</system>

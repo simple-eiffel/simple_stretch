@@ -1,0 +1,154 @@
+Running SIMPLE_STRETCH tests...
+
+[RUN ] test_source_basics
+  clicks found at 10000, 20000, 30000
+[PASS] test_source_basics
+[RUN ] test_marks_a_to_d
+  input: 1799280 frames, 129 onsets, 129 segments, mean rise 1.434 ms, largest jump 1.236
+  MARK 1 @0.25 a length: PASS  7197120 frames, error 0.000 ms (limit 5)
+  MARK 1 @0.25 b pitch: PASS  439.93 Hz (440 +-1 percent)
+  MARK 1 @0.25 c onsets: PASS  129 (input 129)
+  MARK 1 @0.25 d rise: PASS  1.282 ms (input 1.434, limit 2.152)
+  MARK 1 @0.50 a length: PASS  3598560 frames, error 0.000 ms (limit 5)
+  MARK 1 @0.50 b pitch: PASS  439.95 Hz (440 +-1 percent)
+  MARK 1 @0.50 c onsets: PASS  129 (input 129)
+  MARK 1 @0.50 d rise: PASS  1.370 ms (input 1.434, limit 2.152)
+  MARK 1 @0.75 a length: PASS  2399040 frames, error 0.000 ms (limit 5)
+  MARK 1 @0.75 b pitch: PASS  439.98 Hz (440 +-1 percent)
+  MARK 1 @0.75 c onsets: PASS  129 (input 129)
+  MARK 1 @0.75 d rise: PASS  1.274 ms (input 1.434, limit 2.152)
+  MARK 1 @1.00 a length: PASS  1799280 frames, error 0.000 ms (limit 5)
+  MARK 1 @1.00 b pitch: PASS  440.00 Hz (440 +-1 percent)
+  MARK 1 @1.00 c onsets: PASS  129 (input 129)
+  MARK 1 @1.00 d rise: PASS  1.434 ms (input 1.434, limit 2.152)
+  MARK 1 @1.25 a length: PASS  1439424 frames, error 0.000 ms (limit 5)
+  MARK 1 @1.25 b pitch: PASS  440.02 Hz (440 +-1 percent)
+  MARK 1 @1.25 c onsets: ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)  127 (input 129)
+  MARK 1 @1.25 d rise: PASS  1.274 ms (input 1.434, limit 2.152)
+  MARK 1 @1.50 a length: PASS  1199520 frames, error 0.000 ms (limit 5)
+  MARK 1 @1.50 b pitch: PASS  440.05 Hz (440 +-1 percent)
+  MARK 1 @1.50 c onsets: ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)  123 (input 129)
+  MARK 1 @1.50 d rise: PASS  1.319 ms (input 1.434, limit 2.152)
+  MARK 1 @2.00 a length: PASS  899640 frames, error 0.000 ms (limit 5)
+  MARK 1 @2.00 b pitch: PASS  440.05 Hz (440 +-1 percent)
+  MARK 1 @2.00 c onsets: ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)  113 (input 129)
+  MARK 1 @2.00 d rise: PASS  1.342 ms (input 1.434, limit 2.152)
+[PASS] test_marks_a_to_d
+[RUN ] test_onset_margins
+  input: 16 of 128 attacks after the first have a flux ratio below 4 (detector threshold 3); weakest 2.86 (the first attack, at the start of the file, has no baseline and is left out)
+  speed 1.25: the same attacks in the output: 2 fall below 3, weakest 2.83; detector finds 127 of 129
+  speed 1.50: the same attacks in the output: 6 fall below 3, weakest 2.32; detector finds 123 of 129
+  speed 2.00: the same attacks in the output: 16 fall below 3, weakest 1.56; detector finds 113 of 129
+[PASS] test_onset_margins
+[RUN ] test_attacks_copied_exactly
+  MARK A attacks @0.25: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 6 (limit 88 = 2 ms)
+  MARK A attacks @0.50: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 2 (limit 88 = 2 ms)
+  MARK A attacks @0.75: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 1 (limit 88 = 2 ms)
+  MARK A attacks @1.00: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 0 (limit 88 = 2 ms)
+  MARK A attacks @1.25: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 0 (limit 88 = 2 ms)
+  MARK A attacks @1.50: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 1 (limit 88 = 2 ms)
+  MARK A attacks @2.00: PASS  hits expected 128, error <= 1e-3: 128, <= 1e-2: 128, <= 1e-1: 128, worst 0 at frame 0 (), its shift 0 frames, largest shift 1 (limit 88 = 2 ms)
+  MARK A attacks in the loop @0.50, 20 passes: PASS  hits expected 320, error <= 1e-3: 320, <= 1e-2: 320, <= 1e-1: 320, worst 0 at frame 0 (), its shift 0 frames, largest shift 2 (limit 88 = 2 ms)
+  MARK A loop drift @0.50: PASS  largest shift difference of the same hit between pass 1 and pass 20: 0 frames (limit 1); pass length 423360 frames
+  MARK A attacks in the loop @0.75, 20 passes: PASS  hits expected 320, error <= 1e-3: 320, <= 1e-2: 320, <= 1e-1: 320, worst 0 at frame 0 (), its shift 0 frames, largest shift 1 (limit 88 = 2 ms)
+  MARK A loop drift @0.75: PASS  largest shift difference of the same hit between pass 1 and pass 20: 0 frames (limit 1); pass length 282240 frames
+  MARK A attacks in the loop @1.00, 20 passes: PASS  hits expected 320, error <= 1e-3: 320, <= 1e-2: 320, <= 1e-1: 320, worst 0 at frame 0 (), its shift 0 frames, largest shift 0 (limit 88 = 2 ms)
+  MARK A loop drift @1.00: PASS  largest shift difference of the same hit between pass 1 and pass 20: 0 frames (limit 1); pass length 211680 frames
+  MARK A attacks in the loop @1.25, 20 passes: PASS  hits expected 320, error <= 1e-3: 320, <= 1e-2: 320, <= 1e-1: 320, worst 0 at frame 0 (), its shift 0 frames, largest shift 0 (limit 88 = 2 ms)
+  MARK A loop drift @1.25: PASS  largest shift difference of the same hit between pass 1 and pass 20: 0 frames (limit 1); pass length 169344 frames
+[PASS] test_attacks_copied_exactly
+[RUN ] test_attack_localization
+  MARK L drum groove, 128 hits: PASS  128 of 128 hits found by the detector, |position - hit|: worst 2, median 0 frames (limit 44 = 1 ms); earliest 0, latest 2
+  MARK L other sounds with ramps up to 3 ms (tom, click, bass, noise), 10 hits: PASS  10 of 10 hits found by the detector, |position - hit|: worst 32, median 0 frames (limit 44 = 1 ms); earliest 0, latest 32
+  L (report) brush with a 6 ms ramp, 2 hits (no mark): 2 of 2 hits found by the detector, |position - hit|: worst 86, median 28 frames (limit 44 = 1 ms); earliest 0, latest 86
+[PASS] test_attack_localization
+[RUN ] test_timeline_position
+  MARK T advance @0.50: PASS  300 chunks of 1 to 4096 frames (591179 output frames) across 129 segments: largest error of advance minus speed x N 0 (limit 1e-6), monotone True
+  MARK T advance @0.75: PASS  300 chunks of 1 to 4096 frames (591179 output frames) across 129 segments: largest error of advance minus speed x N 0 (limit 1e-6), monotone True
+  MARK T advance @1.25: PASS  300 chunks of 1 to 4096 frames (591179 output frames) across 129 segments: largest error of advance minus speed x N 0 (limit 1e-6), monotone True
+  MARK T clock no loop: PASS  600 checkpoints, speeds changed at frame boundaries, seeks: largest distance to the ideal clock 0.333 frames (limit: the speed, at most 1.5), timeline within the source, monotone between seeks
+  MARK T bound no loop: PASS  |timeline - source_position| never above 512 x D + 256 + 64 + 2 frames, D the largest |1 - speed| used since the seek (checked at 600 checkpoints, 0 in a loop cross-fade skipped); largest excess over the bound 0.000 frames
+  MARK T clock with loop: PASS  400 checkpoints, speeds changed at frame boundaries, seeks, 8 loop wraps: largest distance to the ideal clock 0.509 frames (limit: the speed, at most 1.5), timeline within the source and the loop
+  MARK T bound with loop: PASS  |timeline - source_position| never above 512 x D + 256 + 64 + 2 frames, D the largest |1 - speed| used since the seek (checked at 400 checkpoints, 0 in a loop cross-fade skipped); largest excess over the bound 0.000 frames
+[PASS] test_timeline_position
+[RUN ] test_speed_one_identity
+  speed 1.0: largest difference everywhere 0, farther than 10 ms from a join 0 (129 joins, 3598560 samples)
+  MARK 2 (report) identity at 1.0: PASS  largest difference 0 (limit 1e-6 away from joins: 0)
+[PASS] test_speed_one_identity
+[RUN ] test_chunk_independence
+  MARK 3 chunks @0.50: PASS  1739 random chunks of 1 to 4096 frames, 3606752 frames, bytes compared
+  MARK 3 chunks @0.75: PASS  1135 random chunks of 1 to 4096 frames, 2407232 frames, bytes compared
+  MARK 3 chunks @0.60 (75 percent overlap): PASS  1458 random chunks of 1 to 4096 frames, 3006992 frames, bytes compared
+[PASS] test_chunk_independence
+[RUN ] test_position_ramp
+  ramp: 0 onsets, 1 segment
+  MARK 4 position @0.50: PASS  150 checkpoints, output reached 203073, worst difference 0.500 (channel 0), 0.500 (channel 1), limit 1
+  MARK 4 position @0.75: PASS  150 checkpoints, output reached 203073, worst difference 0.492 (channel 0), 0.492 (channel 1), limit 1
+  MARK 4 position @1.25: PASS  150 checkpoints, output reached 203073, worst difference 0.492 (channel 0), 0.492 (channel 1), limit 1
+  MARK 4 position @0.50 (75 percent overlap): PASS  150 checkpoints, output reached 203073, worst difference 0.492 (channel 0), 0.492 (channel 1), limit 1
+[PASS] test_position_ramp
+[RUN ] test_seek
+  MARK 5 seek @0.50: PASS  13 seeks, 0 off by more than 2 ms, worst 0.091 ms; position = seek point every time
+  MARK 5 seek @0.75: PASS  13 seeks, 0 off by more than 2 ms, worst 0.023 ms; position = seek point every time
+  MARK 5 seek @1.25: PASS  13 seeks, 0 off by more than 2 ms, worst 0.023 ms; position = seek point every time
+  MARK 5 seek @1.00: PASS  13 seeks, 0 off by more than 2 ms, worst 0.000 ms; position = seek point every time
+[PASS] test_seek
+[RUN ] test_speed_change
+  MARK 6 speed change run 1: PASS  changes at output 1693227 and about 232064 (timeline), total 1918507 frames, expected 1918506.8, difference 0.006 ms (limit 5), largest jump 1.236 (input 1.236)
+  MARK 6 speed change run 2: PASS  changes at output 1835711 and about 117984 (timeline), total 1889983 frames, expected 1889982.8, difference 0.006 ms (limit 5), largest jump 1.236 (input 1.236)
+  MARK 6 speed change run 3: PASS  changes at output 1750138 and about 258906 (timeline), total 1955450 frames, expected 1955450.0, difference 0.000 ms (limit 5), largest jump 1.236 (input 1.236)
+  MARK 6 speed change run 4: PASS  changes at output 1791047 and about 96305 (timeline), total 1860679 frames, expected 1860679.3, difference 0.006 ms (limit 5), largest jump 1.236 (input 1.236)
+  MARK 6 speed change run 5: PASS  changes at output 1799131 and about 125840 (timeline), total 1883099 frames, expected 1883098.8, difference 0.006 ms (limit 5), largest jump 1.236 (input 1.236)
+[PASS] test_speed_change
+[RUN ] test_loop
+  MARK 7 loop onsets @0.50: PASS  160 onsets in 10 passes, expected 10 x 16 = 160
+  MARK 7 loop jump @0.50: PASS  largest jump 1.195 (input 1.236), 4233600 frames
+  MARK 7 loop position @0.50: PASS  0 positions outside 423360 .. 635040 (seen 423360 .. 634805)
+  MARK 7 loop onsets @0.75: PASS  160 onsets in 10 passes, expected 10 x 16 = 160
+  MARK 7 loop jump @0.75: PASS  largest jump 1.195 (input 1.236), 2822400 frames
+  MARK 7 loop position @0.75: PASS  0 positions outside 423360 .. 635040 (seen 423360 .. 634620)
+  MARK 7 loop onsets @1.00: PASS  160 onsets in 10 passes, expected 10 x 16 = 160
+  MARK 7 loop jump @1.00: PASS  largest jump 1.195 (input 1.236), 2116800 frames
+  MARK 7 loop position @1.00: PASS  0 positions outside 423360 .. 635040 (seen 423360 .. 634217)
+  MARK 7 loop onsets @1.25: ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)  150 onsets in 10 passes, expected 10 x 16 = 160
+  MARK 7 loop jump @1.25: PASS  largest jump 1.195 (input 1.236), 1693440 frames
+  MARK 7 loop position @1.25: PASS  0 positions outside 423360 .. 635040 (seen 423360 .. 634110)
+[PASS] test_loop
+[RUN ] test_offline_equals_player
+  offline 2998800 frames equals the player's output byte for byte
+[PASS] test_offline_equals_player
+[RUN ] test_end_of_source
+  speed 2.0 over 100000 frames: 50000 audio frames, then silence
+[PASS] test_end_of_source
+[RUN ] test_overlap_four
+  75 percent overlap at 0.5: 3598560 frames, 439.95 Hz, 129 onsets (input 129), rise 1.370 ms
+  75 percent overlap at 1.0: largest difference to the input 0
+[PASS] test_overlap_four
+[RUN ] test_channel_counts
+  mono 66150 -> 132300 frames at 0.5; three channels -> 44100 at 1.5
+[PASS] test_channel_counts
+[RUN ] test_facade
+[PASS] test_facade
+[RUN ] test_speed_performance
+  song: 10584000 frames, 240 seconds, stereo, 44100 Hz
+  song has 761 onsets, 761 segments
+  MARK 8 analyze: PASS  runs 0.052 0.052 0.052 0.057 0.052 s, median 0.052 s, 4586.3 times real time (limit 0.5 s)
+  8 render at 0.5: 21168000 output frames (480.0 s of audio)
+  MARK 8 render at 0.5: PASS  runs 0.854 0.820 0.871 0.847 0.862 s, median 0.854 s, 562.0 times real time (limit 4.0 s)
+  8 render at 1.0: 10584000 output frames (240.0 s of audio)
+  MARK 8 render at 1.0: PASS  runs 0.430 0.425 0.416 0.423 0.426 s, median 0.425 s, 565.3 times real time (limit 2.0 s)
+  8 (report) render at 0.5, 75 percent overlap: 21168000 output frames (480.0 s of audio)
+  8 (report) render at 0.5, 75 percent overlap (no mark): runs 1.659 1.671 1.649 1.653 1.657 s, median 1.657 s, 289.7 times real time
+  8 (report) render at 1.0, 75 percent overlap: 10584000 output frames (240.0 s of audio)
+  8 (report) render at 1.0, 75 percent overlap (no mark): runs 0.829 0.839 0.834 0.834 0.842 s, median 0.834 s, 287.6 times real time
+[PASS] test_speed_performance
+
+========================
+Results: 18 passed, 0 failed
+Pass marks: 80 PASS, 4 ACCEPTED, 0 FAIL
+  ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @1.25 c onsets  127 (input 129)
+  ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @1.50 c onsets  123 (input 129)
+  ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @2.00 c onsets  113 (input 129)
+  ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 7 loop onsets @1.25  150 onsets in 10 passes, expected 10 x 16 = 160
+ALL TESTS PASSED
+Tests exited 0
