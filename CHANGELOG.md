@@ -44,4 +44,4 @@ simple_drums practice player (decision D-004).
 - Mark 6 now measures each part's input from `timeline_position`, not `source_position` (agreed with Larry); limit still 5 ms, same seeds.
 
 ### Not done
-- macOS: not built.
+- macOS (arm64): 18 of 18, 80 PASS, 4 ACCEPTED, 0 FAIL, the same marks as Windows and WSL.

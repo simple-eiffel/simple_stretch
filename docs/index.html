@@ -108,7 +108,7 @@
                 <tr><td>8 speed</td><td>0.021 s; 0.853 s; 0.418 s</td><td>PASS</td></tr>
                 <tr><td>A attacks copied exactly (128 hits, every speed; loop at 0.5 to 1.25, 20 passes)</td><td>all within 1e-3, largest shift 6 frames, drift 0 frames</td><td>PASS</td></tr>
                 <tr><td>T timeline_position</td><td>advance error at most 1.2e-10; 1,000 checkpoints within 0.51 frames of the ideal clock</td><td>PASS</td></tr>
-                <tr><td>9 Windows and WSL</td><td>18 of 18 tests pass on both</td><td>PASS (macOS not built); tally 80 PASS, 4 ACCEPTED, 0 FAIL</td></tr>
+                <tr><td>9 Windows and WSL</td><td>18 of 18 tests pass on both</td><td>PASS (also macOS arm64, 18 of 18); tally 80 PASS, 4 ACCEPTED, 0 FAIL</td></tr>
             </table>
             <p>
                 
@@ -154,7 +154,7 @@
             <ul>
                 <li><strong>Windows</strong>: all 18 tests pass (finalized code, contracts on).</li>
                 <li><strong>Linux</strong>: all 18 tests pass under WSL Ubuntu; the ECF links <code>-lm</code>.</li>
-                <li><strong>macOS</strong>: not built (no Mac available for this build); plain C99, SSE2 path guarded by compiler macros.</li>
+                <li><strong>macOS</strong>: 18 of 18 tests pass on arm64 (Mac Mini M4), with the plain C loops and the same marks bit for bit.</li>
             </ul>
         </section>
     </main>

@@ -16,9 +16,9 @@ Part of the [Simple Eiffel](https://github.com/simple-eiffel) ecosystem. Version
 
 ## Status
 
-**Development.** All 18 tests pass on Windows and on Linux (WSL Ubuntu). macOS cannot be built from this machine;
-the C is plain C99 with an SSE2 fast path guarded by compiler macros (the plain loops run elsewhere), but nothing
-here has run on a Mac. The pass marks are listed below with their real numbers. The tally is 80 PASS, 4 ACCEPTED, 0 FAIL: the four accepted marks are limits of the onset-counting detector that Larry accepted on 2026-11-28 (below).
+**Development.** All 18 tests pass on Windows, on Linux (WSL Ubuntu) and on macOS (arm64,
+Mac Mini M4). The C is plain C99 with an SSE2 fast path guarded by compiler macros; arm64 runs the plain loops and
+gives the same marks bit for bit (identity at speed 1.0, chunk independence, every hit copied exactly). The pass marks are listed below with their real numbers. The tally is 80 PASS, 4 ACCEPTED, 0 FAIL: the four accepted marks are limits of the onset-counting detector that Larry accepted on 2026-11-28 (below).
 
 ## What each class is for
 
@@ -116,7 +116,7 @@ snare and hi-hat at 100 beats per minute plus one bar of 440 hertz, 1,799,280 fr
 | 7, 2-bar loop, 10 passes | at 0.5, 0.75, 1.0: 160 onsets = 10 times 16, largest jump 1.195 (input 1.236), position always inside. At 1.25: 150 onsets (jump and position pass) | PASS at 0.5, 0.75, 1.0; **ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)** at 1.25 (onsets only) |
 | 8, 240 seconds: analyze at most 0.5 s; render at 0.5 at most 4 s; at 1.0 at most 2 s | 0.021 s; 0.853 s; 0.418 s | PASS |
 | T, `timeline_position` (new, fixed 2026-11-28) | advance minus speed x N at most 1e-6 over 300 random chunks at 0.5, 0.75, 1.25 (largest 0 and 1.16e-10), monotone; 1,000 checkpoints (600 without a loop, 400 with a loop and 8 wraps) across speed changes at frame boundaries and seeks: largest distance to the ideal clock 0.333 frames (no loop) and 0.509 (loop), limit the speed; bound to `source_position` never exceeded | PASS |
-| 9, Windows and WSL, all tests pass | 18 of 18 on both | PASS (macOS cannot be built here) |
+| 9, Windows and WSL, all tests pass | 18 of 18 on both, and on macOS arm64 | PASS |
 
 ### Marks 1 c (1.25, 1.5, 2.0) and 7 (1.25) are accepted
 
