@@ -129,23 +129,31 @@ Running SIMPLE_STRETCH tests...
 [PASS] test_channel_counts
 [RUN ] test_facade
 [PASS] test_facade
+[RUN ] test_companion
+  MARK 10a: PASS  a companion at the first gains leaves the song as it was (210000 frames through speeds, a seek and a loop wrap)
+  MARK 10b: PASS  the companion alone, a copy of the song, gives the song sample for sample: it follows the same positions
+  MARK 10c: PASS  the song less its copy is silence: peak 0
+  MARK 10d: PASS  song to companion over 441 frames (10 ms), every frame rendered; largest difference from the ideal linear ramp 2.466632120778911e-09
+  MARK 10e: PASS  a companion set after 30000 frames is whole from 1,024 frames later: largest difference 0
+  MARK 10f: PASS  with the companion removed the song plays as it was
+[PASS] test_companion
 [RUN ] test_speed_performance
   song: 10584000 frames, 240 seconds, stereo, 44100 Hz
   song has 761 onsets, 761 segments
-  MARK 8 analyze: PASS  runs 0.021 0.022 0.022 0.021 0.021 s, median 0.021 s, 11211.3 times real time (limit 0.5 s)
+  MARK 8 analyze: PASS  runs 0.020 0.023 0.020 0.020 0.019 s, median 0.020 s, 12278.3 times real time (limit 0.5 s)
   8 render at 0.5: 21168000 output frames (480.0 s of audio)
-  MARK 8 render at 0.5: PASS  runs 0.922 0.827 0.857 0.838 0.853 s, median 0.853 s, 562.4 times real time (limit 4.0 s)
+  MARK 8 render at 0.5: PASS  runs 0.925 0.908 0.941 0.910 0.886 s, median 0.910 s, 527.6 times real time (limit 4.0 s)
   8 render at 1.0: 10584000 output frames (240.0 s of audio)
-  MARK 8 render at 1.0: PASS  runs 0.402 0.424 0.418 0.421 0.413 s, median 0.418 s, 574.5 times real time (limit 2.0 s)
+  MARK 8 render at 1.0: PASS  runs 0.453 0.433 0.433 0.450 0.475 s, median 0.450 s, 533.1 times real time (limit 2.0 s)
   8 (report) render at 0.5, 75 percent overlap: 21168000 output frames (480.0 s of audio)
-  8 (report) render at 0.5, 75 percent overlap (no mark): runs 1.664 1.649 1.644 1.646 1.637 s, median 1.646 s, 291.6 times real time
+  8 (report) render at 0.5, 75 percent overlap (no mark): runs 1.807 1.795 1.768 1.787 1.779 s, median 1.787 s, 268.6 times real time
   8 (report) render at 1.0, 75 percent overlap: 10584000 output frames (240.0 s of audio)
-  8 (report) render at 1.0, 75 percent overlap (no mark): runs 1.374 0.819 0.812 0.814 0.815 s, median 0.815 s, 294.6 times real time
+  8 (report) render at 1.0, 75 percent overlap (no mark): runs 0.897 0.869 0.865 0.877 0.873 s, median 0.873 s, 274.9 times real time
 [PASS] test_speed_performance
 
 ========================
-Results: 18 passed, 0 failed
-Pass marks: 80 PASS, 4 ACCEPTED, 0 FAIL
+Results: 19 passed, 0 failed
+Pass marks: 86 PASS, 4 ACCEPTED, 0 FAIL
   ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @1.25 c onsets  127 (input 129)
   ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @1.50 c onsets  123 (input 129)
   ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit) 1 @2.00 c onsets  113 (input 129)

@@ -12,20 +12,20 @@ card asks, and it can seek, change speed and loop without a click.
 The method is WSOLA (waveform-similarity overlap-add) with cuts at drum attacks, from spike S1. An attack is copied
 once at its original speed and is never stretched, doubled or smeared; the music between attacks is stretched.
 
-Part of the [Simple Eiffel](https://github.com/simple-eiffel) ecosystem. Version 0.1.0.
+Part of the [Simple Eiffel](https://github.com/simple-eiffel) ecosystem. Version 0.2.0.
 
 ## Status
 
-**Development.** All 18 tests pass on Windows, on Linux (WSL Ubuntu) and on macOS (arm64,
-Mac Mini M4). The C is plain C99 with an SSE2 fast path guarded by compiler macros; arm64 runs the plain loops and
-gives the same marks bit for bit (identity at speed 1.0, chunk independence, every hit copied exactly). The pass marks are listed below with their real numbers. The tally is 80 PASS, 4 ACCEPTED, 0 FAIL: the four accepted marks are limits of the onset-counting detector that Larry accepted on 2026-11-28 (below).
+**Development.** All 19 tests of 0.2.0 pass on Windows and on Linux (WSL Ubuntu); the 18 tests of 0.1.0 passed on
+macOS (arm64, Mac Mini M4), and 0.2.0 there is still to run. The C is plain C99 with an SSE2 fast path guarded by compiler macros; arm64 runs the plain loops and
+gives the same marks bit for bit (identity at speed 1.0, chunk independence, every hit copied exactly). The pass marks are listed below with their real numbers. The tally is 86 PASS, 4 ACCEPTED, 0 FAIL: the four accepted marks are limits of the onset-counting detector that Larry accepted on 2026-11-28 (below).
 
 ## What each class is for
 
 | Class | Use it to |
 |---|---|
 | `STRETCH_SOURCE` | hold a whole decoded song: interleaved float32 frames in a `MANAGED_POINTER` (the layout of `AUDIO_FLOAT_BUFFER.data` in simple_audio and of `DSP_SIGNAL` in simple_dsp). `analyze` finds the attacks once (about 20 milliseconds for 240 seconds). |
-| `STRETCH_PLAYER` | play a source in pull style: `set_speed`, `seek`, `render (pointer, frames)`, `source_position` (where the audio content is), `timeline_position` (the smooth ideal-clock position for a cursor or a count-in), `set_loop`, `clear_loop`, `is_at_end`. |
+| `STRETCH_PLAYER` | play a source in pull style: `set_speed`, `seek`, `render (pointer, frames)`, `source_position` (where the audio content is), `timeline_position` (the smooth ideal-clock position for a cursor or a count-in), `set_loop`, `clear_loop`, `is_at_end`. A **companion** (`set_companion`: a second track as long as the source, a drum stem, say) is stretched in lockstep and mixed in with `set_mix (main_gain, companion_gain)`, reached over 10 milliseconds: 1 and 0 is the source, 0 and 1 the companion, 1 and -1 the source less the companion. |
 | `STRETCH_OFFLINE` | stretch a whole song to a new source. It is a player rendering everything, so the samples are the same as the player's. |
 | `SIMPLE_STRETCH` | facade with a factory for each of the above. |
 
@@ -54,6 +54,10 @@ do
     show (l_player.source_position)     -- the source frame that the next output frame corresponds to
 
     l_player.set_loop (bar_3_frame, bar_5_frame)    -- wraps with a cross-fade of at most 10 milliseconds
+
+    -- 0.2.0: a drum stem of the same song, stretched in lockstep with it
+    l_player.set_companion (l_drum_stem)            -- as many frames and channels as l_source
+    l_player.set_mix (1.0, -1.0)                    -- the song without its drums, reached over 10 ms
 end
 ```
 
@@ -116,7 +120,8 @@ snare and hi-hat at 100 beats per minute plus one bar of 440 hertz, 1,799,280 fr
 | 7, 2-bar loop, 10 passes | at 0.5, 0.75, 1.0: 160 onsets = 10 times 16, largest jump 1.195 (input 1.236), position always inside. At 1.25: 150 onsets (jump and position pass) | PASS at 0.5, 0.75, 1.0; **ACCEPTED (counting-detector limit; Larry 2026-11-28; mark A confirms every hit)** at 1.25 (onsets only) |
 | 8, 240 seconds: analyze at most 0.5 s; render at 0.5 at most 4 s; at 1.0 at most 2 s | 0.021 s; 0.853 s; 0.418 s | PASS |
 | T, `timeline_position` (new, fixed 2026-11-28) | advance minus speed x N at most 1e-6 over 300 random chunks at 0.5, 0.75, 1.25 (largest 0 and 1.16e-10), monotone; 1,000 checkpoints (600 without a loop, 400 with a loop and 8 wraps) across speed changes at frame boundaries and seeks: largest distance to the ideal clock 0.333 frames (no loop) and 0.509 (loop), limit the speed; bound to `source_position` never exceeded | PASS |
-| 9, Windows and WSL, all tests pass | 18 of 18 on both, and on macOS arm64 | PASS |
+| 9, Windows and WSL, all tests pass | 19 of 19 on both (0.2.0); 18 of 18 on macOS arm64 (0.1.0) | PASS |
+| 10, companion (new in 0.2.0) | a companion at the first gains leaves the song as it was, through speeds, a seek and a loop wrap (10a); the companion alone, a copy of the song, gives the song sample for sample (10b); the song less its copy is silence, peak 0 (10c); a switch ramps linearly over 441 frames, largest difference from the ideal ramp 2.5e-9 (10d); a companion set while playing is whole 1,024 frames later, difference 0 (10e); removed again, the song as it was (10f) | PASS |
 
 ### Marks 1 c (1.25, 1.5, 2.0) and 7 (1.25) are accepted
 

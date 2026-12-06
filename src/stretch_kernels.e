@@ -112,6 +112,24 @@ feature {NONE} -- Player state
 		alias "return (EIF_INTEGER_64) str_audio_in_last_render ((const str_state *) $a_state);"
 		end
 
+	c_set_companion (a_state, a_companion: POINTER)
+			-- Stretch the float32 frames at `a_companion' in lockstep with the source (default_pointer: none).
+		external "C inline use %"simple_stretch.h%""
+		alias "str_set_companion ((str_state *) $a_state, (const float *) $a_companion);"
+		end
+
+	c_set_mix (a_state: POINTER; a_main, a_companion: REAL_64)
+			-- Gains of the source and the companion in the output, reached over the loop cross-fade length.
+		external "C inline use %"simple_stretch.h%""
+		alias "str_set_mix ((str_state *) $a_state, (double) $a_main, (double) $a_companion);"
+		end
+
+	c_mix_ramp_left (a_state: POINTER): INTEGER
+			-- Output frames left until the gains last set are reached.
+		external "C inline use %"simple_stretch.h%""
+		alias "return (EIF_INTEGER_32) str_mix_ramp_left ((const str_state *) $a_state);"
+		end
+
 feature {NONE} -- Memory
 
 	c_move_bytes (a_target, a_source: POINTER; a_count: INTEGER_64)
