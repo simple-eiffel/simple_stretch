@@ -506,6 +506,159 @@ feature -- Behavior
 			assert_true ("speed range", {STRETCH_PLAYER}.Minimum_speed = 0.25 and {STRETCH_PLAYER}.Maximum_speed = 2.0)
 		end
 
+feature -- Pass mark 9: a companion track
+
+	test_companion
+			-- A companion is stretched in lockstep: with a copy of the song it gives the song again, the song less it is
+			-- silence, the first gains leave the song untouched, a switch ramps over 10 milliseconds with no gap, and a
+			-- companion set while playing is whole from the 1,025th frame on.
+		local
+			l_copy, l_half, l_plain, l_out: STRETCH_SOURCE
+			l_player: STRETCH_PLAYER
+			l_buffer: MANAGED_POINTER
+			l_ramp, l_frames, l_before, i: INTEGER
+			l_worst, l_ideal, l_factor, l_peak: REAL_64
+		do
+			create l_copy.make_from_pointer (groove.data.item, 2, Rate, groove.frames)
+			create l_half.make (2, Rate, groove.frames)
+			from i := 0 until i >= groove.frames loop
+				l_half.put (groove.item (i, 0) * {REAL_32} 0.5, i, 0)
+				l_half.put (groove.item (i, 1) * {REAL_32} 0.5, i, 1)
+				i := i + 1
+			end
+			l_plain := scripted (groove, Void, 1.0, 0.0)
+			l_frames := l_plain.frames
+				-- 10a: first gains, companion set: the song, sample for sample.
+			l_out := scripted (groove, l_copy, 1.0, 0.0)
+			report_mark ("10a", probe.same_samples (l_plain, l_out), "a companion at the first gains leaves the song as it was (" + l_frames.out + " frames through speeds, a seek and a loop wrap)")
+				-- 10b: the companion alone, a copy of the song: the song, sample for sample (lockstep).
+			l_out := scripted (groove, l_copy, 0.0, 1.0)
+			report_mark ("10b", probe.same_samples (l_plain, l_out), "the companion alone, a copy of the song, gives the song sample for sample: it follows the same positions")
+				-- 10c: the song less a copy of itself: silence.
+			l_out := scripted (groove, l_copy, 1.0, -1.0)
+			l_peak := peak_of (l_out)
+			report_mark ("10c", l_peak = 0.0, "the song less its copy is silence: peak " + l_peak.out)
+				-- 10d: a switch from the song to half of it ramps over 441 frames, linearly, with no gap.
+			create l_player.make (groove)
+			l_player.set_companion (l_half)
+			create l_buffer.make (20000 * 8)
+			l_player.render (l_buffer.item, 10000)
+			l_player.set_mix (0.0, 1.0)
+			l_ramp := l_player.mix_ramp_left
+			l_player.render (l_buffer.item.plus (10000 * 8), 10000)
+			create l_out.make_from_pointer (l_buffer.item, 2, Rate, 20000)
+			l_plain := render_whole_frames (groove, 20000)
+			from i := 0 until i >= 20000 loop
+				if i < 10000 then
+					l_factor := 1.0
+				elseif i < 10000 + l_ramp then
+					l_factor := 1.0 - 0.5 * (i - 10000 + 1) / l_ramp
+				else
+					l_factor := 0.5
+				end
+				l_ideal := l_plain.item (i, 0) * l_factor
+				l_worst := l_worst.max ((l_out.item (i, 0) - l_ideal).abs)
+				i := i + 1
+			end
+			report_mark ("10d", l_ramp = l_player.loop_crossfade_frames and l_player.mix_ramp_left = 0 and l_player.last_render_audio_frames = 10000 and l_worst < 1.0e-5,
+				"song to companion over " + l_ramp.out + " frames (10 ms), every frame rendered; largest difference from the ideal linear ramp " + l_worst.out)
+				-- 10e: a companion set while playing is whole once the frames already made are out.
+			l_before := 30000
+			create l_player.make (groove)
+			l_player.set_mix (0.0, 1.0)
+			create l_buffer.make (80000 * 8)
+			l_player.render (l_buffer.item, l_before)
+			l_player.set_companion (l_copy)
+			l_player.render (l_buffer.item.plus (l_before * 8), 80000 - l_before)
+			create l_out.make_from_pointer (l_buffer.item, 2, Rate, 80000)
+			l_plain := render_whole_frames (groove, 80000)
+			from
+				i := l_before + 1024
+				l_worst := 0.0
+			until
+				i >= 80000
+			loop
+				l_worst := l_worst.max ((l_out.item (i, 0) - l_plain.item (i, 0)).abs).max ((l_out.item (i, 1) - l_plain.item (i, 1)).abs)
+				i := i + 1
+			end
+			report_mark ("10e", l_worst = 0.0, "a companion set after " + l_before.out + " frames is whole from 1,024 frames later: largest difference " + l_worst.out)
+				-- 10f: removed again, the song as it was.
+			l_player.remove_companion
+			l_player.seek (0)
+			l_player.render (l_buffer.item, 80000)
+			create l_out.make_from_pointer (l_buffer.item, 2, Rate, 80000)
+			create l_player.make (groove)
+			l_player.seek (0)
+			l_player.render (l_buffer.item, 80000)
+			create l_plain.make_from_pointer (l_buffer.item, 2, Rate, 80000)
+			report_mark ("10f", probe.same_samples (l_plain, l_out), "with the companion removed the song plays as it was")
+		end
+
+	scripted (a_source: STRETCH_SOURCE; a_companion: detachable STRETCH_SOURCE; a_main, a_companion_gain: REAL_64): STRETCH_SOURCE
+			-- A session on `a_source' with `a_companion' at the given gains (set before the companion, so at once):
+			-- 30,000 frames at 0.7 in 777-frame pieces, a seek to 200,000, 30,000 at 1.3, a loop 400,000 to 500,000 from
+			-- 380,000 for 150,000 frames (it wraps).
+		local
+			l_player: STRETCH_PLAYER
+			l_buffer: MANAGED_POINTER
+			l_done: INTEGER
+		do
+			create l_player.make (a_source)
+			l_player.set_mix (a_main, a_companion_gain)
+			if attached a_companion as al_companion then
+				l_player.set_companion (al_companion)
+			end
+			create l_buffer.make (210000 * a_source.channels * 4)
+			l_player.set_speed (0.7)
+			l_done := render_pieces (l_player, l_buffer, 0, 30000)
+			l_player.seek (200000)
+			l_player.set_speed (1.3)
+			l_done := render_pieces (l_player, l_buffer, l_done, 30000)
+			l_player.set_loop (400000, 500000)
+			l_player.seek (380000)
+			l_done := render_pieces (l_player, l_buffer, l_done, 150000)
+			create Result.make_from_pointer (l_buffer.item, a_source.channels, a_source.sample_rate, l_done)
+		end
+
+	render_pieces (a_player: STRETCH_PLAYER; a_buffer: MANAGED_POINTER; a_at, a_count: INTEGER): INTEGER
+			-- Render `a_count' frames into `a_buffer' from frame `a_at' in pieces of 777; the new frame count.
+		local
+			l_piece, l_done: INTEGER
+		do
+			from until l_done >= a_count loop
+				l_piece := (a_count - l_done).min (777)
+				a_player.render (a_buffer.item.plus ((a_at + l_done) * a_player.source.channels * 4), l_piece)
+				l_done := l_done + l_piece
+			end
+			Result := a_at + a_count
+		end
+
+	render_whole_frames (a_source: STRETCH_SOURCE; a_frames: INTEGER): STRETCH_SOURCE
+			-- The first `a_frames' of `a_source' at speed 1 from a plain player.
+		local
+			l_player: STRETCH_PLAYER
+			l_buffer: MANAGED_POINTER
+		do
+			create l_player.make (a_source)
+			create l_buffer.make (a_frames * a_source.channels * 4)
+			l_player.render (l_buffer.item, a_frames)
+			create Result.make_from_pointer (l_buffer.item, a_source.channels, a_source.sample_rate, a_frames)
+		end
+
+	peak_of (a_source: STRETCH_SOURCE): REAL_64
+			-- Largest absolute sample.
+		local
+			i, c: INTEGER
+		do
+			from i := 0 until i >= a_source.frames loop
+				from c := 0 until c >= a_source.channels loop
+					Result := Result.max (a_source.item (i, c).abs)
+					c := c + 1
+				end
+				i := i + 1
+			end
+		end
+
 feature -- Listening files
 
 	write_listening_files

@@ -2,6 +2,26 @@
 
 All notable changes to simple_stretch.
 
+## 0.2.0 - 2026-12-04
+
+A companion track stretched in lockstep, for drums solo and drums muted in simple_drums (step 3c).
+
+### Added
+- `STRETCH_PLAYER.set_companion`, `remove_companion`, `companion`: a second source with as many frames and channels
+  (at most 4) as the player's source, stretched with the same positions, windows and fades, so the two never drift
+  apart. The attacks and the similarity search still come from the source alone. Output frames already made when it
+  is set lack it (at most 1,024); after a seek it is whole at once.
+- `STRETCH_PLAYER.set_mix (main, companion)`, `main_gain`, `companion_gain`, `mix_ramp_left`: the output is
+  main times the source plus companion times the companion, reached over the loop cross-fade length (10 ms) with no
+  gap. With the first gains (1 and 0) the output is the source's, sample for sample. Constants
+  `Max_companion_channels` (4) and `Maximum_gain` (4.0).
+- The engine (`Clib/simple_stretch.h`): `str_set_companion`, `str_set_mix`, `str_mix_ramp_left`; the companion's
+  channels sit in the overlap-add ring after the source's.
+- Pass marks 10a to 10f: a companion at the first gains leaves the song as it was; the companion alone, a copy of the
+  song, gives the song sample for sample; the song less its copy is exact silence; a switch ramps linearly over 441
+  frames (largest difference from the ideal 2.5e-9); a companion set while playing is whole 1,024 frames later; removed
+  again, the song as it was. 19 tests, 86 PASS, 4 ACCEPTED, 0 FAIL.
+
 ## 0.1.0 - 2026-11-28
 
 First release. The streaming, random-access form of spike S1 (WSOLA time stretch with cuts at attacks) for the

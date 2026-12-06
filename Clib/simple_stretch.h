@@ -88,6 +88,14 @@ typedef struct {
 	int64_t frames;
 	int channels;
 	int rate;
+	/* companion track, not owned: as many frames and channels as src, stretched in lockstep with it */
+	const float *comp;
+	/* mix of the two while a companion is set: gains now, gains wanted, frames of ramp left */
+	double g_main;
+	double g_comp;
+	double t_main;
+	double t_comp;
+	int mix_ramp;
 	/* settings */
 	double speed_pending;
 	int ov4_pending;
@@ -133,6 +141,9 @@ typedef struct {
 } str_state;
 
 static size_t str_state_size (void) { return sizeof (str_state); }
+
+/* Channels held in the overlap-add ring: the source's, then the companion's. */
+static int str_ring_channels (const str_state *st) { return st->comp ? 2 * st->channels : st->channels; }
 
 static int64_t str_round (double x) { return (int64_t) floor (x + 0.5); }
 
@@ -463,6 +474,10 @@ static void str_add_frame (str_state *st, int64_t pos, int64_t q, int first, int
 		slot = o & STR_RING_MASK;
 		sp = st->src + (pos + j) * ch;
 		for (c = 0; c < ch; c++) st->acc[c][slot] += wt * (double) sp[c];
+		if (st->comp) {
+			const float *cp = st->comp + (pos + j) * ch;
+			for (c = 0; c < ch; c++) st->acc[ch + c][slot] += wt * (double) cp[c];
+		}
 		st->pos_acc[slot] += wt * (double) (pos + j);
 		st->w_acc[slot] += wt;
 	}
@@ -474,7 +489,7 @@ static void str_retro_fade (str_state *st, int64_t from, int len)
 	for (x = 0; x < len; x++) {
 		int64_t slot = (from + x) & STR_RING_MASK;
 		double f = 1.0 - (double) x / (double) len;
-		for (c = 0; c < st->channels; c++) st->acc[c][slot] *= f;
+		for (c = 0; c < str_ring_channels (st); c++) st->acc[c][slot] *= f;
 		st->pos_acc[slot] *= f;
 		st->w_acc[slot] *= f;
 	}
@@ -485,7 +500,7 @@ static void str_clear_range (str_state *st, int64_t from, int len)
 	int x, c;
 	for (x = 0; x < len; x++) {
 		int64_t slot = (from + x) & STR_RING_MASK;
-		for (c = 0; c < st->channels; c++) st->acc[c][slot] = 0.0;
+		for (c = 0; c < str_ring_channels (st); c++) st->acc[c][slot] = 0.0;
 		st->pos_acc[slot] = 0.0;
 		st->w_acc[slot] = 0.0;
 	}
@@ -726,6 +741,8 @@ static void str_init (str_state *st, const float *src, const float *mono, const 
 	st->frames = frames;
 	st->channels = channels;
 	st->rate = rate;
+	st->g_main = 1.0;
+	st->t_main = 1.0;
 	st->speed_pending = 1.0;
 	st->speed = 1.0;
 	st->loop_fade = rate / 100;
@@ -836,9 +853,26 @@ static void str_render (str_state *st, float *out, int64_t frames)
 		for (i = 0; i < n; i++) {
 			int64_t slot = (st->n_out + i) & STR_RING_MASK;
 			int c;
-			for (c = 0; c < ch; c++) {
-				out[(done + i) * ch + c] = (float) st->acc[c][slot];
-				st->acc[c][slot] = 0.0;
+			if (st->comp) {
+				if (st->mix_ramp > 0) {
+					st->g_main += (st->t_main - st->g_main) / (double) st->mix_ramp;
+					st->g_comp += (st->t_comp - st->g_comp) / (double) st->mix_ramp;
+					st->mix_ramp--;
+					if (st->mix_ramp == 0) {
+						st->g_main = st->t_main;
+						st->g_comp = st->t_comp;
+					}
+				}
+				for (c = 0; c < ch; c++) {
+					out[(done + i) * ch + c] = (float) (st->g_main * st->acc[c][slot] + st->g_comp * st->acc[ch + c][slot]);
+					st->acc[c][slot] = 0.0;
+					st->acc[ch + c][slot] = 0.0;
+				}
+			} else {
+				for (c = 0; c < ch; c++) {
+					out[(done + i) * ch + c] = (float) st->acc[c][slot];
+					st->acc[c][slot] = 0.0;
+				}
 			}
 			st->pos_acc[slot] = 0.0;
 			st->w_acc[slot] = 0.0;
@@ -862,6 +896,39 @@ static int64_t str_frames_to_speed_point (const str_state *st)
 }
 
 static int64_t str_output_count (const str_state *st) { return st->n_out; }
+
+/*
+ * Stretch `comp' (as many frames and channels as the source; NULL for none) in lockstep with the source: the same
+ * positions, windows and fades, so the two never drift apart. Output frames already in the ring when it is set lack
+ * the companion (at most STR_FRAME of them); after a seek it is whole at once.
+ */
+static void str_set_companion (str_state *st, const float *comp)
+{
+	int c;
+	if (comp == NULL) {
+		for (c = st->channels; c < 2 * st->channels && c < STR_MAX_CHANNELS; c++) memset (st->acc[c], 0, sizeof (st->acc[0]));
+	}
+	st->comp = comp;
+}
+
+/*
+ * Output = main_gain * source + comp_gain * companion while a companion is set, reached over a ramp of loop_fade
+ * frames (10 ms) from the gains in use; with no companion the gains are taken at once and the source plays as it is.
+ */
+static void str_set_mix (str_state *st, double main_gain, double comp_gain)
+{
+	st->t_main = main_gain;
+	st->t_comp = comp_gain;
+	if (st->comp == NULL) {
+		st->g_main = main_gain;
+		st->g_comp = comp_gain;
+		st->mix_ramp = 0;
+	} else {
+		st->mix_ramp = st->loop_fade;
+	}
+}
+
+static int str_mix_ramp_left (const str_state *st) { return st->mix_ramp; }
 
 static int64_t str_audio_in_last_render (const str_state *st) { return st->audio_last; }
 

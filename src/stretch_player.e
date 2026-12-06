@@ -18,9 +18,18 @@ note
 		- A loop wraps from its end to its start with a cross-fade of at most
 		  10 milliseconds; the source position stays inside the loop.
 		- After the end of the source (no loop) `render' writes silence.
+		- A companion (`set_companion': a second track of the same length,
+		  a drum stem, say) is stretched in lockstep with the source: the
+		  same positions, windows and fades, so the two never drift apart.
+		  The output is then `main_gain' times the source plus
+		  `companion_gain' times the companion; `set_mix' moves to new gains
+		  over 10 milliseconds, so a switch has no gap and no click. With
+		  the first gains (1 and 0) the output is the source's, sample for
+		  sample. The companion only follows: the attacks and the
+		  similarity search come from the source alone.
 
-		The player reads the source's memory directly: do not change the
-		source's samples while a player made from it is in use.
+		The player reads the memory of the source and of the companion
+		directly: do not change their samples while the player uses them.
 	]"
 	author: "Larry Rix"
 
@@ -42,6 +51,7 @@ feature {NONE} -- Initialization
 		do
 			source := a_source
 			speed := 1.0
+			main_gain := 1.0
 			create state.make (c_state_size)
 			c_init (state.item, a_source.data.item, a_source.mono.item, a_source.segment_starts.item,
 				a_source.segment_marks.item, a_source.segment_count, a_source.frames.to_integer_64,
@@ -53,6 +63,8 @@ feature {NONE} -- Initialization
 			speed_one: speed = 1.0
 			no_loop: not has_loop
 			half_overlap: not overlap_four
+			no_companion: companion = Void
+			source_only: main_gain = 1.0 and companion_gain = 0.0
 		end
 
 feature -- Access
@@ -143,6 +155,67 @@ feature -- Loop
 			at_most_ten_milliseconds: Result * 100 <= source.sample_rate or Result = 1
 		end
 
+feature -- Companion
+
+	companion: detachable STRETCH_SOURCE
+			-- A second track stretched in lockstep with `source' (a drum stem, say); Void when none.
+
+	main_gain: REAL_64
+			-- Gain of `source' in the output while a companion is set (1 at first).
+
+	companion_gain: REAL_64
+			-- Gain of `companion' in the output (0 at first).
+
+	mix_ramp_left: INTEGER
+			-- Output frames left until `main_gain' and `companion_gain' are reached (0 when they are).
+		do
+			Result := c_mix_ramp_left (state.item)
+		ensure
+			within_a_fade: Result >= 0 and Result <= loop_crossfade_frames
+		end
+
+	set_companion (a_companion: STRETCH_SOURCE)
+			-- Stretch `a_companion' in lockstep with `source' and mix it in at `companion_gain'. It need not be analyzed.
+			-- Output frames already made when it is set lack it (at most 1,024 of them); after a seek it is whole at once.
+		require
+			same_frames: a_companion.frames = source.frames
+			same_channels: a_companion.channels = source.channels
+			same_rate: a_companion.sample_rate = source.sample_rate
+			room: source.channels <= Max_companion_channels
+		do
+			companion := a_companion
+			c_set_companion (state.item, a_companion.data.item)
+		ensure
+			companion_set: companion = a_companion
+			gains_kept: main_gain = old main_gain and companion_gain = old companion_gain
+		end
+
+	remove_companion
+			-- Play `source' alone again, as it is.
+		do
+			companion := Void
+			c_set_companion (state.item, default_pointer)
+		ensure
+			no_companion: companion = Void
+		end
+
+	set_mix (a_main, a_companion: REAL_64)
+			-- Output `a_main' times `source' plus `a_companion' times `companion' (1 and 0: the source; 0 and 1: the companion;
+			-- 1 and -1: the source less the companion), reached over `loop_crossfade_frames' output frames from the gains in
+			-- use. Without a companion the gains are taken at once and `source' plays as it is.
+		require
+			main_valid: a_main.abs <= Maximum_gain
+			companion_valid: a_companion.abs <= Maximum_gain
+		do
+			main_gain := a_main
+			companion_gain := a_companion
+			c_set_mix (state.item, a_main, a_companion)
+		ensure
+			gains_set: main_gain = a_main and companion_gain = a_companion
+			ramp_with_companion: companion /= Void implies mix_ramp_left = loop_crossfade_frames
+			at_once_without: companion = Void implies mix_ramp_left = 0
+		end
+
 feature -- Change
 
 	set_speed (a_speed: REAL_64)
@@ -228,6 +301,12 @@ feature -- Constants
 	Minimum_loop_frames: INTEGER = 4096
 			-- Shortest loop.
 
+	Max_companion_channels: INTEGER = 4
+			-- Most channels a source can have and still take a companion (the engine holds 8 channels in all).
+
+	Maximum_gain: REAL_64 = 4.0
+			-- Largest gain, either sign, of the source or the companion.
+
 feature {NONE} -- Implementation
 
 	state: MANAGED_POINTER
@@ -236,5 +315,7 @@ feature {NONE} -- Implementation
 invariant
 	speed_valid: speed >= Minimum_speed and speed <= Maximum_speed
 	loop_valid: has_loop implies (loop_start >= 0 and loop_end <= source.frames and loop_end - loop_start >= Minimum_loop_frames)
+	companion_matches: attached companion as al_companion implies (al_companion.frames = source.frames and al_companion.channels = source.channels)
+	gains_valid: main_gain.abs <= Maximum_gain and companion_gain.abs <= Maximum_gain
 
 end

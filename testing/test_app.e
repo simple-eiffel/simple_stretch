@@ -50,6 +50,7 @@ feature {NONE} -- Initialization
 			run_test (agent lib_tests.test_overlap_four, "test_overlap_four")
 			run_test (agent lib_tests.test_channel_counts, "test_channel_counts")
 			run_test (agent lib_tests.test_facade, "test_facade")
+			run_test (agent lib_tests.test_companion, "test_companion")
 			run_test (agent lib_tests.test_speed_performance, "test_speed_performance")
 			print ("%N========================%N")
 			print ("Results: " + passed.out + " passed, " + failed.out + " failed%N")
