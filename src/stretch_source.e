@@ -35,7 +35,8 @@ feature {NONE} -- Initialization
 			sample_rate := a_sample_rate
 			frames := a_frames
 			create data.make ((a_frames * a_channels * 4).max (4))
-			data.item.memory_set (0, data.count)
+				-- MANAGED_POINTER.make comes zeroed (calloc), and untouched: zeroing it again touched every page, 41 to
+				-- 63 ms for 4 minutes of stereo under WSL, inside a playback turn when a drum stem is attached.
 			create mono.make (4)
 			create onsets_data.make (4)
 			create segment_starts.make (4)

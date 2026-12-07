@@ -2,6 +2,14 @@
 
 All notable changes to simple_stretch.
 
+## 0.2.1 - 2026-12-07
+
+### Fixed
+- `STRETCH_SOURCE.make` no longer zeroes its samples a second time: `MANAGED_POINTER.make` already gives zeroed
+  memory (calloc) without touching it. The second pass touched every page, 41 to 63 ms for 4 minutes of stereo under
+  WSL, inside simple_drums' playback turn when a drum stem is attached; opening that stem now takes 0.3 ms on Windows
+  and 5.5 ms on Linux.
+
 ## 0.2.0 - 2026-12-04
 
 A companion track stretched in lockstep, for drums solo and drums muted in simple_drums (step 3c).

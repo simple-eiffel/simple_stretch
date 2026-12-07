@@ -12,7 +12,7 @@ card asks, and it can seek, change speed and loop without a click.
 The method is WSOLA (waveform-similarity overlap-add) with cuts at drum attacks, from spike S1. An attack is copied
 once at its original speed and is never stretched, doubled or smeared; the music between attacks is stretched.
 
-Part of the [Simple Eiffel](https://github.com/simple-eiffel) ecosystem. Version 0.2.0.
+Part of the [Simple Eiffel](https://github.com/simple-eiffel) ecosystem. Version 0.2.1.
 
 ## Status
 
