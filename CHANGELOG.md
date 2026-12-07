@@ -21,6 +21,8 @@ A companion track stretched in lockstep, for drums solo and drums muted in simpl
   song, gives the song sample for sample; the song less its copy is exact silence; a switch ramps linearly over 441
   frames (largest difference from the ideal 2.5e-9); a companion set while playing is whole 1,024 frames later; removed
   again, the song as it was. 19 tests, 86 PASS, 4 ACCEPTED, 0 FAIL.
+- Windows, Linux (WSL) and macOS (arm64): 19 of 19, 86 PASS, 4 ACCEPTED, 0 FAIL, the same marks on all three
+  (10d 2.47e-9, 10e 0).
 
 ## 0.1.0 - 2026-11-28
 
